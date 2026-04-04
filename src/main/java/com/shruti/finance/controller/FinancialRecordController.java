@@ -3,6 +3,10 @@ package com.shruti.finance.controller;
 import com.shruti.finance.entity.FinancialRecord;
 import com.shruti.finance.entity.RecordType;
 import com.shruti.finance.service.FinancialRecordService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -18,46 +22,51 @@ public class FinancialRecordController {
         this.recordService = recordService;
     }
 
-    // Create Record
+    // CREATE → ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public FinancialRecord createRecord(@RequestBody FinancialRecord record) {
+    public FinancialRecord createRecord(@Valid @RequestBody FinancialRecord record) {
         return recordService.createRecord(record);
     }
 
-    // Get All Records
+    // GET → ALL roles
+    @PreAuthorize("hasAnyRole('ADMIN','ANALYST','VIEWER')")
     @GetMapping
     public List<FinancialRecord> getAllRecords() {
         return recordService.getAllRecords();
     }
 
-    // Update Record
+    // UPDATE → ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public FinancialRecord updateRecord(@PathVariable Long id, @RequestBody FinancialRecord record) {
         return recordService.updateRecord(id, record);
     }
 
-    // Delete Record
+    // DELETE → ADMIN only
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public String deleteRecord(@PathVariable Long id) {
         recordService.deleteRecord(id);
         return "Record deleted successfully";
     }
 
-    // 🔍 FILTER APIs
+    
+    // FILTERS
 
-    // By Type
+    @PreAuthorize("hasAnyRole('ADMIN','ANALYST','VIEWER')")
     @GetMapping("/type/{type}")
     public List<FinancialRecord> getByType(@PathVariable RecordType type) {
         return recordService.getByType(type);
     }
 
-    // By Category
+    @PreAuthorize("hasAnyRole('ADMIN','ANALYST','VIEWER')")
     @GetMapping("/category/{category}")
     public List<FinancialRecord> getByCategory(@PathVariable String category) {
         return recordService.getByCategory(category);
     }
 
-    // By Date Range
+    @PreAuthorize("hasAnyRole('ADMIN','ANALYST','VIEWER')")
     @GetMapping("/date")
     public List<FinancialRecord> getByDateRange(
             @RequestParam String start,
